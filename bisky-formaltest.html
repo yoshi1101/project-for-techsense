@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Ledger — with Bisky & Neferpitou ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ====== CUTESY PASTEL THEME ====== */
+  :root {
+    --bg-main: #FFF5F9;
+    --bg-gradient: linear-gradient(145deg, #ffe0ec 0%, #f0d4ff 100%);
+    --card-bg: #FFFFFF;
+    --card-border: #ffb3c6;
+    --text-main: #4A3F55;
+    --text-soft: #9A8AA6;
+    --bisky-pink: #FF7BA0;
+    --bisky-soft-pink: #FFE4EC;
+    --bisky-mint: #81ECEC;
+    --bisky-gold: #FDCB6E;
+    --bisky-purple: #A29BFE;
+    --bisky-lavender: #E8D5F5;
+    --bisky-peach: #FFD3B4;
+    --radius-big: 28px;
+    --radius-sm: 16px;
+    --shadow-soft: 0 8px 30px rgba(255, 120, 160, 0.15);
+    --shadow-hover: 0 12px 40px rgba(255, 120, 160, 0.25);
+    --neferpitou-purple: #9b59b6;
+    --neferpitou-light: #f4e8f7;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    font-family: 'Nunito', sans-serif;
+    color: var(--text-main);
+    padding: 0 16px 80px 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "✨🌸✨";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 28px;
+    opacity: 0.25;
+    pointer-events: none;
+    transform: rotate(-8deg);
+  }
+  body::after {
+    content: "⭐🌈⭐";
+    position: absolute;
+    bottom: 100px;
+    right: 20px;
+    font-size: 34px;
+    opacity: 0.20;
+    pointer-events: none;
+    transform: rotate(12deg);
+  }
+
+  .sparkle-1, .sparkle-2, .sparkle-3 {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, #fff9e6, transparent 70%);
+    opacity: 0.2;
+    z-index: 0;
+  }
+  .sparkle-1 { width: 200px; height: 200px; top: -40px; left: -60px; }
+  .sparkle-2 { width: 300px; height: 300px; bottom: -80px; right: -80px; background: radial-gradient(circle, #fce4ec, transparent 70%); }
+  .sparkle-3 { width: 150px; height: 150px; top: 40%; right: 5%; background: radial-gradient(circle, #e8f5e9, transparent 70%); }
+
+  h1, h2, h3 {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .mono { font-family: 'Nunito', monospace; font-weight: 600; }
+
+  button { font-family: 'Nunito', sans-serif; cursor: pointer; transition: all 0.2s ease; }
+  input, select {
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.2s ease;
+  }
+
+  /* ---------- Auth screen ---------- */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    z-index: 2;
+  }
+  .ledger-card {
+    background: var(--card-bg);
+    border: 3px solid var(--card-border);
+    border-radius: var(--radius-big);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(4px);
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 36px 32px 30px;
+    animation: riseIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    border-radius: var(--radius-big);
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .auth-eyebrow {
+    font-family: 'Baloo 2', cursive;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    color: var(--bisky-gold);
+    margin-bottom: 2px;
+  }
+  .auth-card h1 {
+    font-size: 32px;
+    color: var(--bisky-pink);
+    margin-bottom: 4px;
+  }
+  .auth-sub {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 26px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    background: #fffafa;
+    font-size: 15px;
+    color: var(--text-main);
+    outline: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--bisky-pink);
+    box-shadow: 0 0 0 4px rgba(255, 123, 160, 0.15);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--bisky-pink), #FF5E8E);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 12px rgba(255, 123, 160, 0.35);
+    transition: all 0.2s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 123, 160, 0.45);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+  .auth-switch button {
+    background: none;
+    border: none;
+    color: var(--bisky-pink);
+    font-weight: 700;
+    text-decoration: underline dotted;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .auth-switch button:hover { color: var(--bisky-purple); }
+
+  .auth-error {
+    background: #FFE4EC;
+    color: #D85A7A;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+    border-left: 5px solid var(--bisky-pink);
+  }
+  .auth-note {
+    margin-top: 22px;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    border-top: 2px dashed var(--card-border);
+    padding-top: 14px;
+    line-height: 1.5;
+  }
+
+  /* ---------- App shell ---------- */
+  #app-screen {
+    display: none;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .app-header .brand-eyebrow {
+    font-family: 'Baloo 2', cursive;
+    font-size: 20px;
+    color: var(--bisky-gold);
+    margin-bottom: -4px;
+  }
+  .app-header h1 {
+    font-size: 32px;
+    color: var(--bisky-pink);
+    line-height: 1.1;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .welcome-user {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-soft);
+    background: var(--bisky-soft-pink);
+    padding: 6px 16px;
+    border-radius: 50px;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: 2px solid var(--card-border);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .btn-ghost:hover {
+    border-color: var(--bisky-pink);
+    color: var(--bisky-pink);
+    background: #fff5f8;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 6px;
+    border-radius: 60px;
+    backdrop-filter: blur(4px);
+    border: 2px solid var(--card-border);
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-soft);
+    border-radius: 50px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background: var(--bisky-pink);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 123, 160, 0.30);
+  }
+  .tab-btn:hover:not(.active) { background: var(--bisky-soft-pink); color: var(--text-main); }
+
+  .panel { display: none; animation: fadeSlide 0.4s ease both; }
+  .panel.active { display: block; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stat cards */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: var(--radius-big);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.2s ease;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .stat-card .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+  }
+  .stat-card .stat-value {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+  }
+  .stat-value.positive { color: #4ECDC4; }
+  .stat-value.negative { color: var(--bisky-pink); }
+  .stat-value.neutral { color: var(--bisky-gold); }
+
+  /* Section cards */
+  .section-card {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: var(--radius-big);
+    padding: 24px 26px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 24px;
+    transition: all 0.2s ease;
+  }
+  .section-card h2 {
+    font-size: 20px;
+    color: var(--bisky-pink);
+    margin-bottom: 16px;
+  }
+  .section-card h3 {
+    font-size: 15px;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    font-family: 'Baloo 2', cursive;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 18px;
+  }
+  .form-row .field { margin-bottom: 0; flex: 1; min-width: 120px; }
+  .form-row .btn-primary { width: auto; padding: 12px 28px; flex-shrink: 0; }
+
+  /* tables */
+  table.ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table.ledger th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--card-border);
+  }
+  table.ledger td {
+    padding: 10px 12px;
+    border-bottom: 1px dashed #f0e6ea;
+    font-family: 'Nunito', sans-serif;
+  }
+  table.ledger tr:last-child td { border-bottom: none; }
+  .amt-income { color: #4ECDC4; font-weight: 700; }
+  .amt-expense { color: var(--bisky-pink); font-weight: 700; }
+  .del-btn {
+    background: none; border: none;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline dotted;
+    padding: 0 4px;
+  }
+  .del-btn:hover { color: var(--bisky-pink); }
+  .empty-row {
+    color: var(--text-soft);
+    font-style: italic;
+    text-align: center;
+    padding: 24px !important;
+  }
+
+  /* Budget bars */
+  .budget-item { margin-bottom: 18px; }
+  .budget-item-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .budget-item-top .cat-nums {
+    font-family: 'Nunito', sans-serif;
+    color: var(--text-soft);
+  }
+  .bar-track {
+    height: 12px;
+    background: #f5edf0;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+  }
+  .bar-fill { height: 100%; border-radius: 20px; transition: width 0.4s ease; }
+  .bar-fill.ok { background: linear-gradient(90deg, #81ECEC, #4ECDC4); }
+  .bar-fill.warn { background: linear-gradient(90deg, #FDCB6E, #F9A825); }
+  .bar-fill.over { background: linear-gradient(90deg, #FF7BA0, #E84A6A); }
+
+  /* Weekly savings */
+  .week-strip { display: flex; flex-direction: column; gap: 10px; }
+  .week-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 110px 130px;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    padding: 10px 0;
+    border-bottom: 1px dashed #f0e6ea;
+  }
+  .week-row:last-child { border-bottom: none; }
+  .week-row .wk-label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+  .week-bar-track {
+    height: 10px;
+    background: #f5edf0;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+  }
+  .week-bar-fill { height: 100%; border-radius: 20px; }
+  .week-row .wk-net { font-weight: 700; text-align: right; }
+  .week-row .wk-cum { font-weight: 800; text-align: right; }
+
+  .hint {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+  .cat-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .cat-tag {
+    background: var(--bisky-lavender);
+    color: #6B4C7A;
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ========================================================== */
+  /* ============== BISKY CHATBOT STYLES ====================== */
+  /* ========================================================== */
+  #bisky-guide {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    max-width: 360px;
+    width: calc(100% - 48px);
+  }
+
+  #bisky-bubble {
+    background: #fff;
+    border: 3px solid var(--bisky-gold);
+    border-radius: 24px 24px 8px 24px;
+    box-shadow: 0 8px 30px rgba(253, 203, 110, 0.30);
+    position: relative;
+    transition: all 0.3s ease;
+    width: 100%;
+    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.96);
+    display: flex;
+    flex-direction: column;
+    max-height: 420px;
+    overflow: hidden;
+  }
+  #bisky-bubble::before {
+    content: "🌸";
+    position: absolute;
+    bottom: -12px;
+    left: -10px;
+    font-size: 28px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.05));
+    z-index: 10;
+  }
+
+  #bisky-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 8px 16px;
+    border-bottom: 2px dashed var(--card-border);
+    flex-shrink: 0;
+  }
+  #bisky-header span {
+    font-family: 'Baloo 2', cursive;
+    font-size: 16px;
+    color: var(--bisky-pink);
+    font-weight: 700;
+  }
+  #bisky-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--text-soft);
+    padding: 0 4px;
+    line-height: 1;
+    transition: 0.2s;
+  }
+  #bisky-close:hover { color: var(--bisky-pink); transform: rotate(90deg); }
+
+  #bisky-chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 280px;
+    min-height: 180px;
+    background: #fffafc;
+  }
+  #bisky-chat::-webkit-scrollbar { width: 4px; }
+  #bisky-chat::-webkit-scrollbar-thumb { background: var(--bisky-soft-pink); border-radius: 10px; }
+
+  .chat-msg {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 8px 14px;
+    border-radius: 16px;
+    max-width: 88%;
+    word-wrap: break-word;
+    animation: fadeSlide 0.25s ease both;
+  }
+  .chat-msg.bisky {
+    background: var(--bisky-soft-pink);
+    color: var(--text-main);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-msg.user {
+    background: var(--bisky-gold);
+    color: #5c4813;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-msg.system {
+    background: #f0edf2;
+    color: var(--text-soft);
+    align-self: center;
+    font-size: 12px;
+    max-width: 95%;
+    text-align: center;
+    border-radius: 30px;
+    padding: 4px 16px;
+    font-style: italic;
+  }
+  /* Neferpitou message - purple */
+  .chat-msg.neferpitou {
+    background: var(--neferpitou-light);
+    color: #5e2a7a;
+    align-self: flex-start;
+    border-left: 4px solid var(--neferpitou-purple);
+    border-radius: 16px 16px 16px 4px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(155, 89, 182, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chat-msg.neferpitou .pitou-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--neferpitou-purple);
+  }
+
+  #bisky-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px 12px 12px;
+    border-top: 1px solid var(--card-border);
+    flex-shrink: 0;
+    background: #fff;
+    border-radius: 0 0 8px 24px;
+  }
+  #bisky-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 2px solid var(--card-border);
+    border-radius: 30px;
+    font-size: 13px;
+    outline: none;
+    background: #fffafa;
+    transition: border 0.2s;
+  }
+  #bisky-input:focus { border-color: var(--bisky-pink); }
+  #bisky-send {
+    background: var(--bisky-pink);
+    border: none;
+    border-radius: 30px;
+    color: #fff;
+    font-weight: 700;
+    padding: 0 16px;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+  #bisky-send:hover { background: #ff5e8e; transform: scale(1.02); }
+
+  /* Suggestions inside chat (keep as is) */
+  #bisky-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px 12px 8px 12px;
+    border-top: 1px dashed var(--card-border);
+    background: #fffafc;
+    border-radius: 0 0 24px 24px;
+  }
+  .suggestion-chip {
+    background: var(--bisky-lavender);
+    color: #6B4C7A;
+    border: none;
+    border-radius: 30px;
+    padding: 4px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+  .suggestion-chip:hover { background: var(--bisky-gold); transform: translateY(-1px); }
+
+  /* ========== NAVIGATION BUBBLES (floating above avatar) ========== */
+  #nav-bubbles {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+  .nav-bubble {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 60px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .nav-bubble:hover {
+    border-color: var(--bisky-pink);
+    background: var(--bisky-soft-pink);
+    color: var(--bisky-pink);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+  .nav-bubble .icon { font-size: 14px; }
+
+  /* ========== BISKY AVATAR (image) ========== */
+  #bisky-avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 3px solid #fff;
+    border-radius: 60px;
+    box-shadow: 0 4px 16px rgba(253, 203, 110, 0.45);
+    background: #fff;
+    padding: 4px 8px 4px 4px;
+  }
+  #bisky-avatar:hover { transform: scale(1.03) translateY(-2px); }
+  #bisky-avatar img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f8f0f5;
+    border: 2px solid var(--bisky-gold);
+    transition: all 0.3s ease;
+  }
+  #bisky-avatar span {
+    font-family: 'Baloo 2', cursive;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bisky-pink);
+    padding-right: 4px;
+  }
+  .bisky-avatar-fallback {
+    font-size: 32px;
+    line-height: 48px;
+    text-align: center;
+    width: 48px;
+    height: 48px;
+  }
+
+  .bisky-hidden #bisky-bubble { display: none; }
+
+  @media (max-width: 600px) {
+    .auth-card { padding: 28px 20px; }
+    .app-header h1 { font-size: 26px; }
+    .tabs { border-radius: 30px; gap: 4px; }
+    .tab-btn { padding: 8px 14px; font-size: 12px; }
+    .form-row .field { min-width: 100%; }
+    .week-row { grid-template-columns: 80px 1fr 80px 90px; gap: 8px; font-size: 12px; }
+    #bisky-guide { bottom: 16px; right: 16px; max-width: 300px; }
+    #bisky-chat { max-height: 200px; min-height: 140px; }
+    #bisky-avatar img { width: 40px; height: 40px; }
+    #bisky-avatar span { font-size: 14px; }
+    .nav-bubble { padding: 4px 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- floating sparkles -->
+<div class="sparkle-1"></div>
+<div class="sparkle-2"></div>
+<div class="sparkle-3"></div>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div id="auth-screen">
+  <div class="ledger-card auth-card">
+    <div class="auth-eyebrow">🌸 Ledger</div>
+    <h1 id="auth-title">Welcome back</h1>
+    <p class="auth-sub" id="auth-sub">Log in to see your financial status.</p>
+
+    <div class="auth-error" id="auth-error"></div>
+
+    <div class="field">
+      <label for="auth-username">🌸 Username</label>
+      <input type="text" id="auth-username" autocomplete="username" placeholder="e.g. priya23">
+    </div>
+    <div class="field">
+      <label for="auth-password">🔒 Password</label>
+      <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••••">
+    </div>
+    <button class="btn-primary" id="auth-submit-btn">✨ Log in</button>
+
+    <div class="auth-switch">
+      <span id="auth-switch-text">New here?</span>
+      <button id="auth-switch-btn">Create an account</button>
+    </div>
+
+    <div class="auth-note">
+      🪄 This is a class project — accounts are stored in your browser (localStorage). Don't reuse a real password!
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP SCREEN ================= -->
+<div id="app-screen">
+  <div class="app-header">
+    <div>
+      <div class="brand-eyebrow">🌸 Ledger</div>
+      <h1>💖 Financial Status</h1>
+    </div>
+    <div class="header-right">
+      <span class="welcome-user" id="welcome-user"></span>
+      <button class="btn-ghost" id="logout-btn">🚪 Log out</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview">📊 Overview</button>
+    <button class="tab-btn" data-tab="income">💰 Income</button>
+    <button class="tab-btn" data-tab="expenses">🛍️ Expenses</button>
+    <button class="tab-btn" data-tab="budget">📋 Budget</button>
+    <button class="tab-btn" data-tab="savings">🏦 Savings</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="panel active" id="panel-overview">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">💵 Total Income</div>
+        <div class="stat-value positive mono" id="stat-income">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">💸 Total Expenses</div>
+        <div class="stat-value negative mono" id="stat-expenses">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">⭐ Net Savings</div>
+        <div class="stat-value neutral mono" id="stat-savings">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">📆 This Week's Net</div>
+        <div class="stat-value neutral mono" id="stat-week-net">$0.00</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2>🕒 Recent activity</h2>
+      <table class="ledger" id="recent-table">
+        <thead><tr><th>Date</th><th>Type</th><th>Description</th><th style="text-align:right;">Amount</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- INCOME -->
+  <div class="panel" id="panel-income">
+    <div class="section-card">
+      <h2>➕ Add income</h2>
+      <div class="form-row">
+        <div class="field">
+          <label for="inc-source">🏷️ Source</label>
+          <input type="text" id="inc-source" placeholder="e.g. Paycheck, Freelance">
+        </div>
+        <div class="field">
+          <label for="inc-amount">💲 Amount</label>
+          <input type="number" id="inc-amount" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="inc-date">📅 Date</label>
+          <input type="date" id="inc-date">
+        </div>
+        <button class="btn-primary" id="inc-add-btn">✨ Add income</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <h2>📜 Income history</h2>
+      <table class="ledger" id="income-table">
+        <thead><tr><th>Date</th><th>Source</th><th style="text-align:right;">Amount</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div class="panel" id="panel-expenses">
+    <div class="section-card">
+      <h2>➖ Add expense</h2>
+      <div class="form-row">
+        <div class="field">
+          <label for="exp-category">📂 Category</label>
+          <select id="exp-category"></select>
+        </div>
+        <div class="field">
+          <label for="exp-amount">💲 Amount</label>
+          <input type="number" id="exp-amount" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label for="exp-date">📅 Date</label>
+          <input type="date" id="exp-date">
+        </div>
+        <div class="field">
+          <label for="exp-note">📝 Note</label>
+          <input type="text" id="exp-note" placeholder="e.g. August bill">
+        </div>
+        <button class="btn-primary" id="exp-add-btn">✨ Add expense</button>
+      </div>
+      <h3>🏷️ Categories</h3>
+      <div class="cat-tag-row" id="cat-tag-row"></div>
+      <div class="form-row" style="margin-bottom:0;">
+        <div class="field">
+          <label for="new-cat-name">➕ New category</label>
+          <input type="text" id="new-cat-name" placeholder="e.g. Internet, Transport">
+        </div>
+        <button class="btn-ghost" id="add-cat-btn">➕ Add</button>
+      </div>
+    </div>
+    <div class="section-card">
+      <h2>📜 Expense history</h2>
+      <table class="ledger" id="expense-table">
+        <thead><tr><th>Date</th><th>Category</th><th>Note</th><th style="text-align:right;">Amount</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="panel" id="panel-budget">
+    <div class="section-card">
+      <h2>📋 Set monthly budgets</h2>
+      <p class="hint">Set a monthly limit per category. Bars show what you've spent this month.</p>
+      <div id="budget-form-area" style="margin-top:16px;"></div>
+    </div>
+    <div class="section-card">
+      <h2>📊 Budget status — this month</h2>
+      <div id="budget-status-area"></div>
+    </div>
+  </div>
+
+  <!-- WEEKLY SAVINGS -->
+  <div class="panel" id="panel-savings">
+    <div class="section-card">
+      <h2>📈 Weekly savings ledger</h2>
+      <p class="hint">Each week's net (income − expenses) and the running total.</p>
+      <div class="week-strip" id="week-strip" style="margin-top:16px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BISKY CHATBOT ============ -->
+<div id="bisky-guide" class="bisky-hidden"> <!-- START CLOSED -->
+  <!-- Navigation bubbles (always visible) -->
+  <div id="nav-bubbles">
+    <button class="nav-bubble" data-tab="overview"><span class="icon">📊</span> Overview</button>
+    <button class="nav-bubble" data-tab="income"><span class="icon">💰</span> Income</button>
+    <button class="nav-bubble" data-tab="expenses"><span class="icon">🛍️</span> Expenses</button>
+    <button class="nav-bubble" data-tab="budget"><span class="icon">📋</span> Budget</button>
+    <button class="nav-bubble" data-tab="savings"><span class="icon">🏦</span> Savings</button>
+  </div>
+
+  <div id="bisky-bubble">
+    <div id="bisky-header">
+      <span>🌸 Bisky</span>
+      <button id="bisky-close">✕</button>
+    </div>
+    <div id="bisky-chat"></div>
+    <div id="bisky-input-area">
+      <input type="text" id="bisky-input" placeholder="Ask me anything..." autocomplete="off">
+      <button id="bisky-send">Send</button>
+    </div>
+    <div id="bisky-suggestions">
+      <button class="suggestion-chip" data-question="Hello!">Say Hi</button>
+      <button class="suggestion-chip" data-question="Tell me a joke">Joke</button>
+      <button class="suggestion-chip" data-question="What is Net Savings?">Net Savings</button>
+      <button class="suggestion-chip" data-question="How do I add an expense?">Add Expense</button>
+      <button class="suggestion-chip" data-question="Who made you?">Botmaker</button>
+    </div>
+  </div>
+
+  <!-- Bisky avatar -->
+  <div id="bisky-avatar">
+    <img id="bisky-avatar-img" src="bisky_normal.png" alt="Bisky" onerror="this.style.display='none'; this.parentElement.querySelector('.bisky-avatar-fallback').style.display='inline-block';">
+    <span class="bisky-avatar-fallback" style="display:none;">🌸</span>
+    <span>Bisky</span>
+  </div>
+</div>
+
+<!-- ============ STORAGE FIX ============ -->
+<script>
+  window.storage = {
+    get: function(key, shared) {
+      try { const raw = localStorage.getItem(key); return raw !== null ? { value: raw } : null; }
+      catch(e) { return null; }
+    },
+    set: function(key, value, shared) {
+      try { localStorage.setItem(key, value); return true; }
+      catch(e) { return false; }
+    }
+  };
+</script>
+
+<!-- ============ MAIN APP ============ -->
+<script>
+(function(){
+  const DEFAULT_CATEGORIES = ["Rent", "Water", "Electricity", "Groceries", "Food", "Transportation", "Education", "Miscellaneous"];
+  let currentUser = null;
+  let data = null;
+
+  // ---------- BISKY IMAGES (local files – replace with your own) ----------
+  const BISKY_NORMAL = "bisky_normal.png";
+  const BISKY_CONFUSED = "bisky_confused.png";
+  const NEFERPITOU_IMG = "neferpitou.png"; // used in the bubble
+
+  const avatarImg = document.getElementById('bisky-avatar-img');
+  const fallbackSpan = document.querySelector('.bisky-avatar-fallback');
+
+  function setBiskyImage(url) {
+    avatarImg.src = url;
+    avatarImg.style.display = 'inline-block';
+    fallbackSpan.style.display = 'none';
+  }
+
+  function setBiskyConfused() {
+    setBiskyImage(BISKY_CONFUSED);
+    clearTimeout(window.biskyTimeout);
+    window.biskyTimeout = setTimeout(() => {
+      setBiskyImage(BISKY_NORMAL);
+    }, 5000);
+  }
+
+  function setBiskyNormal() {
+    setBiskyImage(BISKY_NORMAL);
+    clearTimeout(window.biskyTimeout);
+  }
+
+  // ---------- CHAT ELEMENTS ----------
+  const biskyChat = document.getElementById('bisky-chat');
+  const biskyInput = document.getElementById('bisky-input');
+  const biskySend = document.getElementById('bisky-send');
+  const biskyClose = document.getElementById('bisky-close');
+  const biskyAvatar = document.getElementById('bisky-avatar');
+  const biskyGuide = document.getElementById('bisky-guide');
+  const suggestionChips = document.querySelectorAll('.suggestion-chip');
+  const navBubbles = document.querySelectorAll('.nav-bubble');
+
+  function addChatMessage(text, sender, extraClass = '') {
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + sender + (extraClass ? ' ' + extraClass : '');
+    if (sender === 'neferpitou') {
+      // Add an image of Neferpitou
+      div.innerHTML = `<img class="pitou-icon" src="${NEFERPITOU_IMG}" alt="Neferpitou" onerror="this.style.display='none'; this.parentElement.innerHTML='🐱 ' + this.parentElement.textContent;"> ${text}`;
+    } else {
+      div.textContent = text;
+    }
+    biskyChat.appendChild(div);
+    biskyChat.scrollTop = biskyChat.scrollHeight;
+  }
+
+  // ---------- NAVIGATION BUBBLE HANDLERS ----------
+  navBubbles.forEach(btn => {
+    btn.addEventListener('click', function() {
+      const tab = this.dataset.tab;
+      // Switch tab
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const tabBtn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+      if (tabBtn) {
+        tabBtn.classList.add('active');
+        document.getElementById('panel-' + tab).classList.add('active');
+      }
+      // Show a Bisky tip in chat without adding a user message
+      const tips = {
+        overview: "📊 Overview: Your main dashboard with totals, net savings, and recent activity.",
+        income: "💰 Income: Log your earnings, add new entries, and review history.",
+        expenses: "🛍️ Expenses: Track spending by category. You can also add custom categories.",
+        budget: "📋 Budget: Set monthly limits and monitor your progress with colour‑coded bars.",
+        savings: "🏦 Savings: See your weekly net and cumulative total – watch your progress!"
+      };
+      addChatMessage("🌸 " + (tips[tab] || "Navigated to " + tab), 'bisky');
+      // Open chat if closed
+      biskyGuide.classList.remove('bisky-hidden');
+    });
+  });
+
+  // ---------- CHAT ENGINE ----------
+  function getBiskyResponse(userMsg) {
+    const msg = userMsg.toLowerCase().trim();
+
+    // KINDNESS FILTER
+    const meanWords = ['stupid', 'dumb', 'idiot', 'moron', 'fool', 'jerk', 'loser', 'hate you',
+      'annoying', 'useless', 'terrible', 'sucks', 'suck', 'awful', 'garbage',
+      'bullshit', 'fuck you', 'f u', 'fk u', 'damn you', 'bad bot', 'worst',
+      'ridiculous', 'pathetic', 'dummy', 'asshole', 'screw you', 'piss off',
+      'shut up', 'shut up', 'kill yourself', 'retard', 'crap', 'rubbish'];
+    for (let word of meanWords) {
+      if (msg.includes(word)) {
+        return [
+          "🌸 Hey, that's not very nice! Let's keep it friendly here, okay? I'm just here to help. 💖",
+          "🌸 Ouch! That hurts a little. 😅 Let's be kind to each other – I'm on your side!",
+          "🌸 I think we got off on the wrong foot. Let's be friends, alright? I only want to help you with your finances!",
+          "🌸 Hey, let's spread positivity! We're a team here. What can I do to make your experience better?",
+          "🌸 That's not so friendly! 😯 Let's reset and try again – I'm here to help, not to argue.",
+          "🌸 I choose kindness! 😊 Let's pretend that didn't happen – how can I help you today?"
+        ][Math.floor(Math.random() * 6)];
+      }
+    }
+
+    // GREETINGS
+    if (/\b(hello|hi|hey|howdy|yo|sup|greetings|heya|hii|helo|ello|hallo)\b/.test(msg)) {
+      const replies = ["🌸 Hey there! Great to see you. How's life treating you today?",
+        "🌸 Hi! You bring the sunshine! What's on your mind?",
+        "🌸 Hey hey! I was just thinking about you. What can I help you with?",
+        "🌸 Hello, friend! Ready to tackle your finances, or just here to chat?",
+        "🌸 Yoo! That's my favorite greeting! What's the vibe today?"];
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+    // HOW ARE YOU
+    if (/(how are you|how are things|how is it going|how you doing|howru|hw r u|whats up|how's it going|how's life)/.test(msg)) {
+      const replies = ["🌸 I'm on cloud nine! ✨ Helping people like you gives me all the good vibes. How are YOU feeling today?",
+        "🌸 Never better! Just got a fresh batch of budget data and a dash of coffee. Spill the tea – how's your day?",
+        "🌸 I'm wonderful, thanks for asking! I love how you check in on me. What's new in your world?",
+        "🌸 Stellar! 🌟 Honestly, your messages make my day. So, what's the scoop with you?"];
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+    // THANKS
+    if (/\b(thank you|thanks|thx|ty|tysm|appreciate it|thank u|much appreciated)\b/.test(msg)) {
+      const replies = ["🌸 Aww, you're so welcome! 😊 It's an absolute pleasure. Let me know if you need anything else!",
+        "🌸 My pleasure! 💖 You're the best. Want to dive into the Budget tab now?",
+        "🌸 Anytime, friend! I'm always here to help. What's next?",
+        "🌸 Of course! That's what I'm here for. What else can I do for you?"];
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+    // GOODBYE
+    if (/\b(goodbye|bye|cya|see you|g2g|gtg|later|adios|catch you later|peace out)\b/.test(msg)) {
+      const replies = ["🌸 Bye for now! Take care of yourself and your money. Come back soon!",
+        "🌸 Cya! It was a blast chatting. Don't be a stranger!",
+        "🌸 See you later! Remember, every dollar counts. Be good!",
+        "🌸 Adios, amigo! 💖 Come back anytime – I'll be right here."];
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+    // LOVE
+    if (/\b(ily|love you|i love you|luv u|love ya|♥|❤)\b/.test(msg)) {
+      return "🌸 Aww, right back at you! 💖 You're the star of this tracker. Now let's make sure your savings shine too!";
+    }
+    // SLANG
+    if (/(lol|lmao|rofl|haha|hehe|omg|wtf|brb|gg|idk|imo|imho|af|irl)/.test(msg)) {
+      const replies = ["LOL! 😂 You crack me up. Keep that energy coming!",
+        "OMG, same energy! 😆 What else is cracking?",
+        "Haha, you're speaking my language! Want to know a fun fact about budgeting?",
+        "Hehe, I love your vibe! Let's keep this chat rolling."];
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+    // JOKES
+    if (/(joke|funny|jok|laugh|humor|make me laugh|tell me a joke)/.test(msg)) {
+      const jokes = ["🌸 Why do programmers prefer dark mode? Because light attracts bugs! 🐞",
+        "🌸 What do you call a fish with no eyes? A fsh! 🐟",
+        "🌸 Why did the scarecrow win an award? Outstanding in his field! 🌾",
+        "🌸 I told my computer I needed a break. Now it won't stop sending me Kit-Kat ads. 🍫",
+        "🌸 Why don't scientists trust atoms? They make up everything! ⚛️",
+        "🌸 What do you call a bear with no teeth? A gummy bear! 🧸",
+        "🌸 Why did the math book look so sad? Too many problems. 📖"];
+      return jokes[Math.floor(Math.random() * jokes.length)] + " 😄 Want another one?";
+    }
+    // WHO ARE YOU
+    if (/(who are you|what are you|your name|introduce yourself|tell me about yourself)/.test(msg)) {
+      return "🌸 I'm Bisky Krueger! Your personal finance buddy and chatbot. I'm here to make managing money fun. I know this app inside out, I tell jokes, and I'm always down for a good chat. What's your name, by the way?";
+    }
+    // HELP
+    if (/(what can you do|help|what do you do|capabilities|features|how can you help)/.test(msg)) {
+      return "🌸 I'm a multi-tool! 💪 I can explain every section (Overview, Income, Expenses, Budget, Savings), tell you jokes, chat about literally anything, and point you to my creator (the botmaker) if you need advanced help. Try me!";
+    }
+    // BOTMAKER
+    if (/(botmaker|creator|service provider|made you|who made you|who built you|developer|your maker)/.test(msg)) {
+      return "🌸 Ah, you want to meet the mastermind! The botmaker (a.k.a. my creator) is the genius who coded me. If you have questions beyond my scope, or just want to say hi to them, they're the one to talk to! I'm just their adorable digital assistant. 💖";
+    }
+
+    // ---------- FINANCIAL INTENTS ----------
+    if (/(overview|dashboard|main page|home screen|summary|totals)/.test(msg)) {
+      return "📊 The Overview tab is your financial dashboard. It shows Total Income, Total Expenses, Net Savings (Income - Expenses), and your current week's net. Below is your recent activity. It's the pulse of your money! Want me to explain any specific number?";
+    }
+    if (/(income|incom|earnings|paycheck|salary|wage)/.test(msg)) {
+      if (/(add|create|how|enter|log|new|record)/.test(msg)) {
+        return "💰 To add income, go to the Income tab. Enter the source, amount, and date, then hit 'Add income'. It’s that simple! You can also delete entries from the history. Got a freelance gig to log today?";
+      }
+      return "💰 The Income tab logs all your earnings. Seeing your total income grow is super motivating! Keep track of every source so you know exactly what you're bringing in. How often do you usually get paid?";
+    }
+    if (/(expense|expence|spending|costs|bills|purchase|pay out)/.test(msg)) {
+      if (/(add|create|how|enter|log|new|record)/.test(msg)) {
+        return "🛍️ To add an expense, head to the Expenses tab. Pick a category, type the amount and date, add an optional note, and click 'Add expense'. You can even make your own categories below. What's the most common expense you have?";
+      }
+      return "🛍️ The Expenses tab is your spending diary. Organized by category (Food, Rent, Education, etc.), it helps you see exactly where your money goes. Review the history often to spot trends. Need a new category added?";
+    }
+    if (/(budget|budjet|limit|plan|spending limit|monthly cap)/.test(msg)) {
+      if (/(explain|what|how|set|create|save|use)/.test(msg)) {
+        return "📋 The Budget tab lets you set monthly caps for each category. The progress bars update as you spend: Green = good, Yellow = getting close, Red = over budget. It's a lifesaver! Have you tried setting one yet?";
+      }
+      return "📋 In Budget, you set limits for categories. Just input the amount next to the category name and hit 'Save budgets'. The bars will keep you honest about your spending. It's like a gym coach for your wallet!";
+    }
+    if (/(savings|weekly|cumulative|running total|week|trend|progress)/.test(msg)) {
+      return "🏦 The Weekly Savings tab shows your net per week (Income - Expenses) and the cumulative total. The bars compare each week’s performance. It's incredibly satisfying to watch that cumulative number climb! Feeling good about your progress?";
+    }
+    if (/(net savings|net amount|overall savings|profit|loss)/.test(msg) && !/(weekly|cumulative|running total)/.test(msg)) {
+      return "⭐ Net Savings = Total Income - Total Expenses. Green means you're saving, pink means you're spending more. It's the bottom line. This single number tells you if you're on the right track. What's your goal for this month?";
+    }
+    if (/(category|categories|tag|label|organize|group|classify)/.test(msg)) {
+      return "🏷️ Categories are like labels for your expenses (e.g., Food, Rent, Education). They help you organize and analyze your spending. You can add custom ones anytime in the Expenses tab – super helpful for unique costs!";
+    }
+    if (/(delete|remove|erase|clear|how to delete|how to remove)/.test(msg)) {
+      return "🗑️ To delete an entry, just click the 'Delete' button next to it in the Income or Expense history table. It'll vanish instantly, and your totals will recalc. Don't worry, it's permanent – so make sure you really want it gone!";
+    }
+
+    // ========== UNKNOWN / CONFUSED ==========
+    // Trigger confusion
+    setBiskyConfused();
+    // Return a Bisky puzzled reply
+    const biskyConfusedReplies = [
+      "🤔 Hmm, I'm not really sure about that! I'm specialised in finance and this tracker.",
+      "🤨 I think I need a coffee... or maybe you're speaking a language I don't know!",
+      "❓ I'm drawing a blank here! My brain is full of budget tips, not that.",
+      "😵 Whoa, you lost me! I'm just a finance bot.",
+      "🧐 I'm trying my best, but that went over my head."
+    ];
+    return biskyConfusedReplies[Math.floor(Math.random() * biskyConfusedReplies.length)];
+  }
+
+  // --- Handle user input ---
+  const followUps = [
+    "What's on your mind?",
+    "Do you have any expenses you want to track right now?",
+    "Is there a specific tab you're curious about?",
+    "How are you feeling about your finances lately?",
+    "Anything else I can help you with?"
+  ];
+
+  function handleUserInput() {
+    const text = biskyInput.value.trim();
+    if (!text) return;
+    addChatMessage(text, 'user');
+    biskyInput.value = '';
+    setBiskyNormal();
+    const reply = getBiskyResponse(text);
+    setTimeout(() => {
+      addChatMessage(reply, 'bisky');
+      // Check if the reply is one of the confused ones (by keyword)
+      const confusedKeywords = ['not really sure', 'need a coffee', 'drawing a blank', 'lost me', 'went over my head'];
+      const isConfused = confusedKeywords.some(kw => reply.includes(kw));
+      if (isConfused) {
+        // After a short delay, add Neferpitou's message
+        setTimeout(() => {
+          addChatMessage("If Bisky's too stupid for you, ask the botmaker, I get it yeah.", 'neferpitou');
+        }, 1200);
+      } else {
+        // Random follow-up (only if not a goodbye and not confused)
+        if (!/\b(goodbye|bye|cya|see you|g2g|gtg|later|adios)\b/.test(text) && Math.random() < 0.4) {
+          setTimeout(() => {
+            addChatMessage("🌸 " + followUps[Math.floor(Math.random() * followUps.length)], 'bisky');
+          }, 1200);
+        }
+      }
+    }, 250);
+  }
+
+  // Event listeners
+  biskySend.addEventListener('click', handleUserInput);
+  biskyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleUserInput(); });
+
+  // Suggestion chips
+  suggestionChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const question = chip.dataset.question;
+      biskyInput.value = question;
+      handleUserInput();
+    });
+  });
+
+  // Toggle chat with avatar
+  let chatOpen = false; // start closed
+  biskyClose.addEventListener('click', () => {
+    biskyGuide.classList.add('bisky-hidden');
+    chatOpen = false;
+  });
+  biskyAvatar.addEventListener('click', () => {
+    if (chatOpen) {
+      biskyGuide.classList.add('bisky-hidden');
+      chatOpen = false;
+    } else {
+      biskyGuide.classList.remove('bisky-hidden');
+      chatOpen = true;
+      biskyInput.focus();
+    }
+  });
+
+  // Auto-show intro only when user first opens chat? We'll show a system message on login.
+  function showBiskyTip(text) {
+    if (!text) {
+      text = "🌸 Hiya! I'm Bisky. Click the bubbles above to jump to any section, or type a question. I'm here to help!";
+    }
+    addChatMessage(text, 'bisky');
+  }
+  window.biskyTip = showBiskyTip;
+
+  // ---------- Storage helpers ----------
+  async function storageGet(key, shared){
+    try{ const res = await window.storage.get(key, shared); return res ? res.value : null; }catch(e){ return null; }
+  }
+  async function storageSet(key, value, shared){
+    try{ await window.storage.set(key, value, shared); return true; }catch(e){ console.error(e); return false; }
+  }
+
+  // ---------- Auth ----------
+  let authMode = "login";
+  const authTitle = document.getElementById("auth-title");
+  const authSub = document.getElementById("auth-sub");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
+  const authSwitchText = document.getElementById("auth-switch-text");
+  const authSwitchBtn = document.getElementById("auth-switch-btn");
+  const authError = document.getElementById("auth-error");
+
+  function setAuthMode(mode){
+    authMode = mode;
+    authError.style.display = "none";
+    if(mode === "login"){
+      authTitle.textContent = "🌸 Welcome back";
+      authSub.textContent = "Log in to see your financial status.";
+      authSubmitBtn.textContent = "✨ Log in";
+      authSwitchText.textContent = "New here?";
+      authSwitchBtn.textContent = "Create an account";
+    } else {
+      authTitle.textContent = "🌸 Create your account";
+      authSub.textContent = "Just a username and password — no email needed.";
+      authSubmitBtn.textContent = "✨ Register";
+      authSwitchText.textContent = "Already have an account?";
+      authSwitchBtn.textContent = "Log in";
+    }
+  }
+  authSwitchBtn.addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+
+  function showAuthError(msg){
+    authError.textContent = msg;
+    authError.style.display = "block";
+  }
+
+  async function getUsersIndex(){
+    const raw = await storageGet("users_index", true);
+    if(!raw) return {};
+    try{ return JSON.parse(raw); }catch(e){ return {}; }
+  }
+
+  authSubmitBtn.addEventListener("click", handleAuthSubmit);
+  document.getElementById("auth-password").addEventListener("keydown", (e) => {
+    if(e.key === "Enter") handleAuthSubmit();
+  });
+
+  async function handleAuthSubmit(){
+    const username = document.getElementById("auth-username").value.trim();
+    const password = document.getElementById("auth-password").value;
+    authError.style.display = "none";
+    if(!username || !password){
+      showAuthError("Please enter a username and password.");
+      return;
+    }
+    authSubmitBtn.disabled = true;
+    const originalText = authSubmitBtn.textContent;
+    authSubmitBtn.textContent = "⏳ Please wait…";
+    try{
+      const users = await getUsersIndex();
+      if(authMode === "register"){
+        if(users[username]){
+          showAuthError("That username is taken. Try logging in instead.");
+          return;
+        }
+        users[username] = password;
+        const ok = await storageSet("users_index", JSON.stringify(users), true);
+        if(!ok){
+          showAuthError("Couldn't create the account — please try again.");
+          return;
+        }
+        await initUserData(username);
+        loginSuccess(username);
+        setTimeout(() => {
+          window.biskyTip("🌸 Welcome, " + username + "! I'm Bisky. Use the navigation bubbles above to jump to any section, or ask me anything! And if I'm too dumb, Neferpitou will step in. 😉");
+        }, 600);
+      } else {
+        if(!users[username]){
+          showAuthError("No account with that username. Register instead?");
+          return;
+        }
+        if(users[username] !== password){
+          showAuthError("Incorrect password.");
+          return;
+        }
+        await loadUserData(username);
+        loginSuccess(username);
+        setTimeout(() => {
+          window.biskyTip("🌸 Welcome back, " + username + "! I've got new navigation bubbles for you – click them to jump straight to any section. And if I get confused, you'll hear from Neferpitou! 😼");
+        }, 600);
+      }
+    } finally {
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = originalText;
+    }
+  }
+
+  function loginSuccess(username){
+    currentUser = username;
+    document.getElementById("welcome-user").textContent = "🌸 " + username;
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("app-screen").style.display = "block";
+    document.getElementById("auth-username").value = "";
+    document.getElementById("auth-password").value = "";
+    renderAll();
+  }
+
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    currentUser = null;
+    data = null;
+    document.getElementById("app-screen").style.display = "none";
+    document.getElementById("auth-screen").style.display = "flex";
+    setAuthMode("login");
+    biskyChat.innerHTML = '';
+    biskyGuide.classList.add('bisky-hidden');
+    chatOpen = false;
+    setBiskyNormal();
+  });
+
+  // ---------- User data ----------
+  function dataKey(username){ return "finance:" + username; }
+
+  async function initUserData(username){
+    data = { incomes: [], expenses: [], categories: DEFAULT_CATEGORIES.slice(), budgets: {} };
+    await saveUserData();
+  }
+
+  async function loadUserData(username){
+    const raw = await storageGet(dataKey(username), true);
+    if(!raw){
+      await initUserData(username);
+      return;
+    }
+    try{
+      data = JSON.parse(raw);
+      if(!data.categories || !data.categories.length) data.categories = DEFAULT_CATEGORIES.slice();
+      if(!data.budgets) data.budgets = {};
+    }catch(e){
+      data = { incomes: [], expenses: [], categories: DEFAULT_CATEGORIES.slice(), budgets: {} };
+    }
+  }
+
+  async function saveUserData(){
+    if(!currentUser) return;
+    await storageSet(dataKey(currentUser), JSON.stringify(data), true);
+  }
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function fmt(n){
+    const sign = n < 0 ? "-" : "";
+    return sign + "$" + Math.abs(n).toFixed(2);
+  }
+  function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+  // ---------- Tabs (standard switching) ----------
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", function(e) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      this.classList.add("active");
+      document.getElementById("panel-" + this.dataset.tab).classList.add("active");
+    });
+  });
+
+  // ---------- Income ----------
+  document.getElementById("inc-date").value = todayStr();
+  document.getElementById("inc-add-btn").addEventListener("click", async () => {
+    const source = document.getElementById("inc-source").value.trim();
+    const amount = parseFloat(document.getElementById("inc-amount").value);
+    const date = document.getElementById("inc-date").value || todayStr();
+    if(!source || isNaN(amount) || amount <= 0){
+      alert("Enter a source and a valid amount.");
+      return;
+    }
+    data.incomes.push({ id: uid(), source, amount, date });
+    document.getElementById("inc-source").value = "";
+    document.getElementById("inc-amount").value = "";
+    await saveUserData();
+    renderAll();
+    window.biskyTip("✅ Income added! Great job earning! 🎉");
+  });
+
+  // ---------- Expenses / Categories ----------
+  function renderCategorySelect(){
+    const sel = document.getElementById("exp-category");
+    sel.innerHTML = "";
+    data.categories.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c; opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  }
+  function renderCategoryTags(){
+    const row = document.getElementById("cat-tag-row");
+    row.innerHTML = "";
+    data.categories.forEach(c => {
+      const tag = document.createElement("span");
+      tag.className = "cat-tag";
+      tag.textContent = "🏷️ " + c;
+      row.appendChild(tag);
+    });
+  }
+
+  document.getElementById("exp-date").value = todayStr();
+  document.getElementById("add-cat-btn").addEventListener("click", async () => {
+    const name = document.getElementById("new-cat-name").value.trim();
+    if(!name) return;
+    if(data.categories.some(c => c.toLowerCase() === name.toLowerCase())){
+      alert("That category already exists.");
+      return;
+    }
+    data.categories.push(name);
+    document.getElementById("new-cat-name").value = "";
+    await saveUserData();
+    renderCategorySelect();
+    renderCategoryTags();
+    renderBudgetForm();
+    window.biskyTip("✅ New category added! You're so organized, I love it!");
+  });
+
+  document.getElementById("exp-add-btn").addEventListener("click", async () => {
+    const category = document.getElementById("exp-category").value;
+    const amount = parseFloat(document.getElementById("exp-amount").value);
+    const date = document.getElementById("exp-date").value || todayStr();
+    const note = document.getElementById("exp-note").value.trim();
+    if(!category || isNaN(amount) || amount <= 0){
+      alert("Choose a category and enter a valid amount.");
+      return;
+    }
+    data.expenses.push({ id: uid(), category, amount, date, note });
+    document.getElementById("exp-amount").value = "";
+    document.getElementById("exp-note").value = "";
+    await saveUserData();
+    renderAll();
+    window.biskyTip("📝 Expense logged! Keep an eye on that budget, okay?");
+  });
+
+  // ---------- Delete handlers ----------
+  document.getElementById("income-table").addEventListener("click", async (e) => {
+    if(e.target.classList.contains("del-btn")){
+      const id = e.target.dataset.id;
+      data.incomes = data.incomes.filter(x => x.id !== id);
+      await saveUserData();
+      renderAll();
+      window.biskyTip("🗑️ Entry removed. Clean and tidy!");
+    }
+  });
+  document.getElementById("expense-table").addEventListener("click", async (e) => {
+    if(e.target.classList.contains("del-btn")){
+      const id = e.target.dataset.id;
+      data.expenses = data.expenses.filter(x => x.id !== id);
+      await saveUserData();
+      renderAll();
+      window.biskyTip("🗑️ Entry removed. Clean and tidy!");
+    }
+  });
+
+  // ---------- Budget ----------
+  function renderBudgetForm(){
+    const area = document.getElementById("budget-form-area");
+    area.innerHTML = "";
+    data.categories.forEach(cat => {
+      const row = document.createElement("div");
+      row.className = "form-row";
+      row.style.marginBottom = "10px";
+      row.innerHTML = `
+        <div class="field" style="max-width:220px;">
+          <label>🏷️ ${escapeHtml(cat)}</label>
+          <input type="number" min="0" step="0.01" placeholder="0.00" data-cat="${escapeHtml(cat)}" class="budget-input" value="${data.budgets[cat] != null ? data.budgets[cat] : ''}">
+        </div>
+      `;
+      area.appendChild(row);
+    });
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "btn-primary";
+    saveBtn.style.width = "auto";
+    saveBtn.style.padding = "12px 28px";
+    saveBtn.textContent = "💾 Save budgets";
+    saveBtn.addEventListener("click", async () => {
+      document.querySelectorAll(".budget-input").forEach(inp => {
+        const val = parseFloat(inp.value);
+        if(!isNaN(val) && val >= 0){
+          data.budgets[inp.dataset.cat] = val;
+        }
+      });
+      await saveUserData();
+      renderBudgetStatus();
+      window.biskyTip("💾 Budgets saved! You're on your way to financial mastery!");
+    });
+    area.appendChild(saveBtn);
+  }
+
+  function renderBudgetStatus(){
+    const area = document.getElementById("budget-status-area");
+    area.innerHTML = "";
+    const now = new Date();
+    const ym = now.toISOString().slice(0,7);
+    const spentByCat = {};
+    data.expenses.forEach(exp => {
+      if(exp.date && exp.date.slice(0,7) === ym){
+        spentByCat[exp.category] = (spentByCat[exp.category] || 0) + exp.amount;
+      }
+    });
+    const cats = data.categories.filter(c => data.budgets[c] != null);
+    if(!cats.length){
+      area.innerHTML = '<p class="hint">📋 No budgets set yet. Set them above to start tracking.</p>';
+      return;
+    }
+    cats.forEach(cat => {
+      const budget = data.budgets[cat];
+      const spent = spentByCat[cat] || 0;
+      const pct = budget > 0 ? Math.min(100, (spent / budget) * 100) : 0;
+      let cls = "ok";
+      if(spent > budget) cls = "over";
+      else if(pct >= 80) cls = "warn";
+      const item = document.createElement("div");
+      item.className = "budget-item";
+      item.innerHTML = `
+        <div class="budget-item-top">
+          <span class="cat-name">🏷️ ${escapeHtml(cat)}</span>
+          <span class="cat-nums">${fmt(spent)} / ${fmt(budget)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%;"></div></div>
+      `;
+      area.appendChild(item);
+    });
+  }
+
+  // ---------- Weekly savings ----------
+  function isoWeekKey(dateStr){
+    const d = new Date(dateStr + "T00:00:00");
+    const target = new Date(d.valueOf());
+    const dayNr = (d.getUTCDay() + 6) % 7;
+    target.setUTCDate(target.getUTCDate() - dayNr + 3);
+    const firstThursday = new Date(Date.UTC(target.getUTCFullYear(),0,4));
+    const weekNum = 1 + Math.round(((target - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7);
+    return target.getUTCFullYear() + "-W" + String(weekNum).padStart(2,"0");
+  }
+  function weekStartLabel(weekKey){
+    const [yearStr, wStr] = weekKey.split("-W");
+    const year = parseInt(yearStr), week = parseInt(wStr);
+    const simple = new Date(Date.UTC(year, 0, 1 + (week - 1) * 7));
+    const dow = simple.getUTCDay();
+    const monday = new Date(simple);
+    if(dow <= 4) monday.setUTCDate(simple.getUTCDate() - simple.getUTCDay() + 1);
+    else monday.setUTCDate(simple.getUTCDate() + 8 - simple.getUTCDay());
+    return monday.toISOString().slice(0,10);
+  }
+
+  function computeWeeklyData(){
+    const weekMap = {};
+    data.incomes.forEach(i => {
+      const wk = isoWeekKey(i.date);
+      weekMap[wk] = weekMap[wk] || { income:0, expense:0 };
+      weekMap[wk].income += i.amount;
+    });
+    data.expenses.forEach(e => {
+      const wk = isoWeekKey(e.date);
+      weekMap[wk] = weekMap[wk] || { income:0, expense:0 };
+      weekMap[wk].expense += e.amount;
+    });
+    const weeks = Object.keys(weekMap).sort();
+    let cumulative = 0;
+    const rows = weeks.map(wk => {
+      const net = weekMap[wk].income - weekMap[wk].expense;
+      cumulative += net;
+      return { week: wk, start: weekStartLabel(wk), net, cumulative };
+    });
+    return rows;
+  }
+
+  function renderWeeklySavings(){
+    const strip = document.getElementById("week-strip");
+    strip.innerHTML = "";
+    const rows = computeWeeklyData();
+    if(!rows.length){
+      strip.innerHTML = '<p class="hint">📭 No transactions yet. Add income or expenses to see your weekly savings.</p>';
+      return;
+    }
+    const maxAbs = Math.max(...rows.map(r => Math.abs(r.net)), 1);
+    rows.forEach(r => {
+      const row = document.createElement("div");
+      row.className = "week-row";
+      const pct = Math.min(100, (Math.abs(r.net) / maxAbs) * 100);
+      const barColor = r.net >= 0 ? "#81ECEC" : "#FF7BA0";
+      row.innerHTML = `
+        <span class="wk-label">📅 ${r.start}</span>
+        <span class="week-bar-track"><span class="week-bar-fill" style="width:${pct}%; background:${barColor};"></span></span>
+        <span class="wk-net" style="color:${r.net >= 0 ? '#4ECDC4' : '#FF7BA0'};">${fmt(r.net)}</span>
+        <span class="wk-cum">⭐ ${fmt(r.cumulative)}</span>
+      `;
+      strip.appendChild(row);
+    });
+    const lastNet = rows[rows.length - 1].net;
+    document.getElementById("stat-week-net").textContent = fmt(lastNet);
+    document.getElementById("stat-week-net").className = "stat-value mono " + (lastNet >= 0 ? "positive" : "negative");
+  }
+
+  // ---------- Overview ----------
+  function totalIncome(){ return data.incomes.reduce((s,i) => s + i.amount, 0); }
+  function totalExpenses(){ return data.expenses.reduce((s,e) => s + e.amount, 0); }
+
+  function renderOverview(){
+    const inc = totalIncome();
+    const exp = totalExpenses();
+    document.getElementById("stat-income").textContent = fmt(inc);
+    document.getElementById("stat-expenses").textContent = fmt(exp);
+    const savings = inc - exp;
+    const savEl = document.getElementById("stat-savings");
+    savEl.textContent = fmt(savings);
+    savEl.className = "stat-value mono " + (savings >= 0 ? "positive" : "negative");
+
+    const combined = [
+      ...data.incomes.map(i => ({...i, type:"Income", desc:i.source, sortKey:i.date})),
+      ...data.expenses.map(e => ({...e, type:"Expense", desc:e.category + (e.note ? " — " + e.note : ""), sortKey:e.date}))
+    ].sort((a,b) => b.sortKey.localeCompare(a.sortKey)).slice(0,8);
+
+    const tbody = document.querySelector("#recent-table tbody");
+    tbody.innerHTML = "";
+    if(!combined.length){
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-row">🌸 No activity yet. Add your first income or expense.</td></tr>';
+    } else {
+      combined.forEach(row => {
+        const tr = document.createElement("tr");
+        const amtClass = row.type === "Income" ? "amt-income" : "amt-expense";
+        const amtSign = row.type === "Income" ? "+" : "−";
+        tr.innerHTML = `
+          <td>${row.date}</td>
+          <td>${row.type === "Income" ? "💰" : "🛍️"} ${row.type}</td>
+          <td class="desc">${escapeHtml(row.desc)}</td>
+          <td style="text-align:right;" class="${amtClass}">${amtSign}${fmt(Math.abs(row.amount)).replace('$','$')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  }
+
+  function renderIncomeTable(){
+    const tbody = document.querySelector("#income-table tbody");
+    tbody.innerHTML = "";
+    const sorted = [...data.incomes].sort((a,b) => b.date.localeCompare(a.date));
+    if(!sorted.length){
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-row">💰 No income recorded yet.</td></tr>';
+      return;
+    }
+    sorted.forEach(i => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${i.date}</td>
+        <td class="desc">${escapeHtml(i.source)}</td>
+        <td style="text-align:right;" class="amt-income">${fmt(i.amount)}</td>
+        <td><button class="del-btn" data-id="${i.id}">🗑️ Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderExpenseTable(){
+    const tbody = document.querySelector("#expense-table tbody");
+    tbody.innerHTML = "";
+    const sorted = [...data.expenses].sort((a,b) => b.date.localeCompare(a.date));
+    if(!sorted.length){
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-row">🛍️ No expenses recorded yet.</td></tr>';
+      return;
+    }
+    sorted.forEach(e => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${e.date}</td>
+        <td class="desc">${escapeHtml(e.category)}</td>
+        <td class="desc">${escapeHtml(e.note || "—")}</td>
+        <td style="text-align:right;" class="amt-expense">${fmt(e.amount)}</td>
+        <td><button class="del-btn" data-id="${e.id}">🗑️ Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(s){
+    const div = document.createElement("div");
+    div.textContent = s == null ? "" : String(s);
+    return div.innerHTML;
+  }
+
+  function renderAll(){
+    renderCategorySelect();
+    renderCategoryTags();
+    renderOverview();
+    renderIncomeTable();
+    renderExpenseTable();
+    renderBudgetForm();
+    renderBudgetStatus();
+    renderWeeklySavings();
+  }
+
+  setAuthMode("login");
+})();
+</script>
+</body>
+</html>
